@@ -6,9 +6,6 @@ import com.diy.framework.jdbc.DataSource;
 import com.diy.framework.jdbc.JDBCContext;
 import com.diy.framework.jdbc.JDBCStatement;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
@@ -17,15 +14,13 @@ import java.sql.SQLException;
 @Component
 public class MemberRepository {
 
-    private final DataSource dataSource;
     private final JDBCContext jdbcContext;
 
     public MemberRepository(DataSource dataSource, JDBCContext context) {
-        this.dataSource = dataSource;
         this.jdbcContext = context;
     }
 
-    public int save(final Member member) throws SQLException {
+    public int save(final Member member) throws SQLException, InterruptedException {
         final String sql = "insert into member(member_id, money) values (?, ?)";
 
         return jdbcContext.workWithStatementStrategy(
@@ -37,27 +32,17 @@ public class MemberRepository {
         );
     }
 
-    public Member findById(final String memberId) throws SQLException {
+    public Member findById(final String memberId) throws SQLException, InterruptedException {
         final String sql = "select * from member where member_id = ?";
 
-        // TODO 로직 분리
-        try (Connection connection = dataSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setString(1, memberId);
-
-            try (ResultSet resultSet = statement.executeQuery()) {
-                if (!resultSet.next()) {
-                    return null;
-                }
-                String id = resultSet.getString("member_id");
-                int money = resultSet.getInt("money");
-                return new Member(id, money);
-            }
-        }
+        return jdbcContext.query(new JDBCStatement(sql, memberId),
+                resultSet -> new Member(
+                        resultSet.getString("member_id"),
+                        resultSet.getInt("money")
+                ));
     }
 
-    public int update(final Member member) throws SQLException {
+    public int update(final Member member) throws SQLException, InterruptedException {
         final String sql = "update member set member_id = ?, money = ? where member_id = ?";
 
         return jdbcContext.workWithStatementStrategy(
@@ -70,7 +55,7 @@ public class MemberRepository {
         );
     }
 
-    public int delete(final Member member) throws SQLException {
+    public int delete(final Member member) throws SQLException, InterruptedException {
         final String sql = "delete from member where member_id = ?";
 
         return jdbcContext.workWithStatementStrategy(
