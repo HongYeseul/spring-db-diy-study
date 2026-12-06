@@ -1,9 +1,10 @@
 package com.diy.app.repository;
 
 import com.diy.app.Member;
-import com.diy.framework.context.ApplicationContext;
 import com.diy.framework.jdbc.DataSource;
 import com.diy.framework.jdbc.DriverManagerDataSource;
+import com.diy.framework.jdbc.JDBCContext;
+import com.diy.framework.jdbc.JDBCStatement;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -12,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import javax.annotation.Nonnull;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.sql.Statement;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -24,16 +24,13 @@ class MemberRepositoryTest {
     @BeforeEach
     void setUp() throws SQLException {
         DataSource dataSource = new DriverManagerDataSource();
+        JDBCContext jdbcContext = new JDBCContext(dataSource);
 
-        this.repository = new MemberRepository(dataSource);
+        this.repository = new MemberRepository(dataSource, jdbcContext);
         this.connection = dataSource.getConnection();
 
-        try (
-             Statement statement = connection.createStatement()) {
-            statement.executeUpdate(
-                    "CREATE TABLE IF NOT EXISTS member (member_id VARCHAR(255) PRIMARY KEY, money INT)"
-            );
-        }
+        String sql = "CREATE TABLE IF NOT EXISTS member (member_id VARCHAR(255) PRIMARY KEY, money INT)";
+        jdbcContext.workWithStatementStrategy(new JDBCStatement(sql));
     }
 
     @AfterEach

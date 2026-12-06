@@ -3,6 +3,8 @@ package com.diy.app.repository;
 import com.diy.app.Member;
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.DataSource;
+import com.diy.framework.jdbc.JDBCContext;
+import com.diy.framework.jdbc.JDBCStatement;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -16,25 +18,29 @@ import java.sql.SQLException;
 public class MemberRepository {
 
     private final DataSource dataSource;
+    private final JDBCContext jdbcContext;
 
-    public MemberRepository(DataSource dataSource) {
+    public MemberRepository(DataSource dataSource, JDBCContext context) {
         this.dataSource = dataSource;
+        this.jdbcContext = context;
     }
 
     public int save(final Member member) throws SQLException {
         final String sql = "insert into member(member_id, money) values (?, ?)";
 
-        try (Connection connection = dataSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, member.getMemberId());
-            statement.setInt(2, member.getMoney());
-            return statement.executeUpdate();
-        }
+        return jdbcContext.workWithStatementStrategy(
+                new JDBCStatement(
+                        sql,
+                        member.getMemberId(),
+                        member.getMoney()
+                )
+        );
     }
 
     public Member findById(final String memberId) throws SQLException {
         final String sql = "select * from member where member_id = ?";
 
+        // TODO 로직 분리
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
@@ -54,24 +60,24 @@ public class MemberRepository {
     public int update(final Member member) throws SQLException {
         final String sql = "update member set member_id = ?, money = ? where member_id = ?";
 
-        try (Connection connection = dataSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);) {
-            statement.setString(1, member.getMemberId());
-            statement.setInt(2, member.getMoney());
-            statement.setString(3, member.getMemberId());
-
-            return statement.executeUpdate();
-        }
+        return jdbcContext.workWithStatementStrategy(
+                new JDBCStatement(
+                        sql,
+                        member.getMemberId(),
+                        member.getMoney(),
+                        member.getMemberId()
+                )
+        );
     }
 
     public int delete(final Member member) throws SQLException {
         final String sql = "delete from member where member_id = ?";
 
-        try (Connection connection = dataSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, member.getMemberId());
-
-            return statement.executeUpdate();
-        }
+        return jdbcContext.workWithStatementStrategy(
+                new JDBCStatement(
+                        sql,
+                        member.getMemberId()
+                )
+        );
     }
 }
