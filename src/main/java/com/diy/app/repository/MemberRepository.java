@@ -2,7 +2,6 @@ package com.diy.app.repository;
 
 import com.diy.app.Member;
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.core.JDBCContext;
 import com.diy.framework.jdbc.core.JDBCStatement;
 
@@ -16,7 +15,7 @@ public class MemberRepository {
 
     private final JDBCContext jdbcContext;
 
-    public MemberRepository(DataSource dataSource, JDBCContext context) {
+    public MemberRepository(JDBCContext context) {
         this.jdbcContext = context;
     }
 

@@ -28,7 +28,7 @@ class MemberRepositoryTest {
         connectionPool = new DataSourceConnectionPool(dataSource, 2);
         JDBCContext jdbcContext = new JDBCContext(connectionPool);
 
-        this.repository = new MemberRepository(dataSource, jdbcContext);
+        this.repository = new MemberRepository(jdbcContext);
 
         String sql = "CREATE TABLE IF NOT EXISTS member (member_id VARCHAR(255) PRIMARY KEY, money INT)";
         jdbcContext.workWithStatementStrategy(new JDBCStatement(sql));
