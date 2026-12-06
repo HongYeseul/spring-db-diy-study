@@ -1,5 +1,8 @@
 package com.diy.framework.jdbc;
 
+import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
+import com.diy.framework.jdbc.datasource.pool.DataSourceConnectionPool;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,7 +22,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-import static com.diy.framework.jdbc.DataSourceConnectionPool.DB_CONNECTION_ACQUISITION_TIMED_OUT;
+import static com.diy.framework.jdbc.datasource.pool.DataSourceConnectionPool.DB_CONNECTION_ACQUISITION_TIMED_OUT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 

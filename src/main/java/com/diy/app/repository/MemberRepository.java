@@ -2,9 +2,9 @@ package com.diy.app.repository;
 
 import com.diy.app.Member;
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.jdbc.DataSource;
-import com.diy.framework.jdbc.JDBCContext;
-import com.diy.framework.jdbc.JDBCStatement;
+import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.core.JDBCContext;
+import com.diy.framework.jdbc.core.JDBCStatement;
 
 import java.sql.SQLException;
 

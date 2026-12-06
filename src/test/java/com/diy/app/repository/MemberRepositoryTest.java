@@ -1,12 +1,12 @@
 package com.diy.app.repository;
 
 import com.diy.app.Member;
-import com.diy.framework.jdbc.ConnectionPool;
-import com.diy.framework.jdbc.DataSource;
-import com.diy.framework.jdbc.DataSourceConnectionPool;
-import com.diy.framework.jdbc.DriverManagerDataSource;
-import com.diy.framework.jdbc.JDBCContext;
-import com.diy.framework.jdbc.JDBCStatement;
+import com.diy.framework.jdbc.datasource.pool.ConnectionPool;
+import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.datasource.pool.DataSourceConnectionPool;
+import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
+import com.diy.framework.jdbc.core.JDBCContext;
+import com.diy.framework.jdbc.core.JDBCStatement;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
