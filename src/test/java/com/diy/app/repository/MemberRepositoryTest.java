@@ -1,9 +1,8 @@
 package com.diy.app.repository;
 
 import com.diy.app.Member;
-import com.diy.framework.jdbc.datasource.pool.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
-import com.diy.framework.jdbc.datasource.pool.DataSourceConnectionPool;
+import com.diy.framework.jdbc.datasource.pool.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import com.diy.framework.jdbc.core.JDBCContext;
 import com.diy.framework.jdbc.core.JDBCStatement;
@@ -20,12 +19,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 class MemberRepositoryTest {
 
     private MemberRepository repository;
-    private ConnectionPool connectionPool;
+    ConnectionPool connectionPool;
 
     @BeforeEach
     void setUp() throws SQLException, InterruptedException {
         DataSource dataSource = new DriverManagerDataSource();
-        connectionPool = new DataSourceConnectionPool(dataSource, 2);
+        connectionPool = new ConnectionPool(dataSource, 2);
         JDBCContext jdbcContext = new JDBCContext(connectionPool);
 
         this.repository = new MemberRepository(jdbcContext);

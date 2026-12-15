@@ -2,7 +2,7 @@ package com.diy.framework.jdbc;
 
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
-import com.diy.framework.jdbc.datasource.pool.DataSourceConnectionPool;
+import com.diy.framework.jdbc.datasource.pool.ConnectionPool;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,11 +22,11 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-import static com.diy.framework.jdbc.datasource.pool.DataSourceConnectionPool.DB_CONNECTION_ACQUISITION_TIMED_OUT;
+import static com.diy.framework.jdbc.datasource.pool.ConnectionPool.DB_CONNECTION_ACQUISITION_TIMED_OUT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class DataSourceConnectionPoolTest {
+class ConnectionPoolTest {
 
     public static final int TIME_OUT_MILLIS = 1000;
     DataSource dataSource;
@@ -40,7 +40,7 @@ class DataSourceConnectionPoolTest {
     @ValueSource(ints = {1, 5, 10})
     @DisplayName("지정한 개수만큼 서로 다른 커넥션을 획득할 수 있다.")
     void createConnections(int poolSize) throws SQLException, InterruptedException {
-        DataSourceConnectionPool pool = new DataSourceConnectionPool(dataSource, poolSize);
+        ConnectionPool pool = new ConnectionPool(dataSource, poolSize);
         List<Connection> connections = new ArrayList<>();
 
         try {
@@ -61,7 +61,7 @@ class DataSourceConnectionPoolTest {
     @Test
     @DisplayName("반납한 커넥션을 다시 획득할 수 있다.")
     void releaseAndGetConnection() throws SQLException, InterruptedException {
-        DataSourceConnectionPool pool = new DataSourceConnectionPool(dataSource, 1);
+        ConnectionPool pool = new ConnectionPool(dataSource, 1);
         Connection connection = pool.getConnection();
         pool.release(connection);
 
@@ -74,7 +74,7 @@ class DataSourceConnectionPoolTest {
     @Test
     @DisplayName("커넥션이 고갈되면 대기하고, 반납되면 획득한다.")
     void getConnectionWhenReleased() throws SQLException, InterruptedException, ExecutionException, TimeoutException {
-        DataSourceConnectionPool pool = new DataSourceConnectionPool(dataSource, 1, Duration.ofMillis(TIME_OUT_MILLIS));
+        ConnectionPool pool = new ConnectionPool(dataSource, 1, Duration.ofMillis(TIME_OUT_MILLIS));
         Connection connection = pool.getConnection();
 
         ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -123,7 +123,7 @@ class DataSourceConnectionPoolTest {
     @Test
     @DisplayName("커넥션이 고갈되고 제한 시간 내에 커넥션을 반납되지 못하면 예외가 발생한다.")
     void getConnectionTimeout() throws SQLException, InterruptedException {
-        DataSourceConnectionPool pool = new DataSourceConnectionPool(dataSource, 1, Duration.ofMillis(TIME_OUT_MILLIS));
+        ConnectionPool pool = new ConnectionPool(dataSource, 1, Duration.ofMillis(TIME_OUT_MILLIS));
         Connection connection = pool.getConnection();
 
         try {
@@ -144,7 +144,7 @@ class DataSourceConnectionPoolTest {
     @Test
     @DisplayName("종료 시 풀에 반납된 커넥션을 모두 닫는다.")
     void tearDown() throws SQLException, InterruptedException {
-        DataSourceConnectionPool pool = new DataSourceConnectionPool(dataSource, 1);
+        ConnectionPool pool = new ConnectionPool(dataSource, 1);
         Connection connection = pool.getConnection();
         pool.release(connection);
 
