@@ -1,5 +1,6 @@
 package com.diy.app;
 
+import com.diy.framework.jdbc.core.JdbcTemplate;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -19,7 +20,7 @@ class MemberRepositoryTest {
     private static final String username = "sa";
     private static final String password = "";
 
-    private final MemberRepository cut = new MemberRepository(new DriverManagerDataSource(url, username, password));
+    private final MemberRepository cut = new MemberRepository(new JdbcTemplate(new DriverManagerDataSource(url, username, password)));
 
     @BeforeEach
     void setUp() throws SQLException {
