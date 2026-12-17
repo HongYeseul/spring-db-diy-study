@@ -19,12 +19,12 @@ public class JdbcTemplate {
         this.dataSource = dataSource;
     }
 
-    public int update(final String sql, final Object... args) {
-        return execute(preparedStatementCreator(sql, args), PreparedStatement::executeUpdate);
+    public int update(final PreparedStatementCreator psc) {
+        return execute(psc, PreparedStatement::executeUpdate);
     }
 
-    public <T> List<T> query(final String sql, final RowMapper<T> rowMapper, final Object... args) {
-        return execute(preparedStatementCreator(sql, args), statement -> {
+    public <T> List<T> query(final PreparedStatementCreator psc, final RowMapper<T> rowMapper) {
+        return execute(psc, statement -> {
             try (final ResultSet resultSet = statement.executeQuery()) {
                 final List<T> results = new ArrayList<>();
                 int rowNum = 0;
@@ -34,6 +34,14 @@ public class JdbcTemplate {
                 return results;
             }
         });
+    }
+
+    public int update(final String sql, final Object... args) {
+        return update(preparedStatementCreator(sql, args));
+    }
+
+    public <T> List<T> query(final String sql, final RowMapper<T> rowMapper, final Object... args) {
+        return query(preparedStatementCreator(sql, args), rowMapper);
     }
 
     public <T> T queryForObject(final String sql, final RowMapper<T> rowMapper, final Object... args) {
