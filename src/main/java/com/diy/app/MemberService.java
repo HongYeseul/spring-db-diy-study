@@ -2,6 +2,8 @@ package com.diy.app;
 
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.data.DataSource;
+import com.diy.framework.data.DataSourceUtils;
+import com.diy.framework.data.TransactionSynchronizationManager;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -22,8 +24,9 @@ public class MemberService {
             final String toId,
             final int money
     ) throws SQLException {
-        try (Connection connection = dataSource.getConnection()) {
+        try (Connection connection = DataSourceUtils.getConnection(dataSource)) {
             connection.setAutoCommit(false);
+            TransactionSynchronizationManager.bindResource(dataSource, connection);
 
             try {
                 final Member from = memberRepository.findById(fromId);
@@ -39,6 +42,8 @@ public class MemberService {
             } catch (Exception e) {
                 connection.rollback();
                 throw e;
+            } finally {
+                TransactionSynchronizationManager.unbindResource(dataSource);
             }
         }
     }
